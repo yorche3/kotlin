@@ -13,6 +13,7 @@ Los módulos de esta fase trabajan sobre `IntArray`, que en la JVM **es mutable*
 | [`naive_sort/`](naive_sort/) | [05_Naive_Sort](https://yorche3.github.io/programming_languages/core/algorithms/05_Naive_Sort/) | `gradle test` + Kotest | 3 | ✅ |
 | [`data_structures_basics/`](data_structures_basics/) | [06_Data_Structures_Basics](https://yorche3.github.io/programming_languages/core/algorithms/06_Data_Structures_Basics/) | `gradle test` + JUnit 5 | 4 | ✅ |
 | [`data_structures_advanced/`](data_structures_advanced/) | [07_Data_Structures_Advanced](https://yorche3.github.io/programming_languages/core/algorithms/07_Data_Structures_Advanced/) | `./gradlew test` + Kotest | 23 | ✅ |
+| [`efficient_sort/`](efficient_sort/) | [08_Efficient_Sort](https://yorche3.github.io/programming_languages/core/algorithms/08_Efficient_Sort/) | `./gradlew test` + Kotest | 11 | ✅ |
 
 ---
 
@@ -45,7 +46,20 @@ algorithms/
     │           ├── DataStructuresBasicsTest.kt         # Pruebas unitarias
     │           └── DataStructuresBasicsBehaviorTest.kt # Escenarios encadenados
     └── README.md
-└── data_structures_advanced/          # 07_Data_Structures_Advanced
+├── data_structures_advanced/          # 07_Data_Structures_Advanced
+│   ├── settings.gradle.kts            # Ajustes del proyecto multi-módulo
+│   ├── gradle.properties              # Opciones del entorno Gradle
+│   ├── gradle/                        # Wrapper y catálogo de versiones
+│   ├── gradlew / gradlew.bat          # Scripts del wrapper de Gradle
+│   ├── lib/
+│   │   ├── build.gradle.kts           # Plugin Kotlin JVM + Kotest
+│   │   └── src/
+│   │       ├── main/kotlin/data_structures_advanced/
+│   │       │   └── DataStructuresAdvanced.kt   # Node, TreeNode, BinaryTree, GraphNode, Graph
+│   │       └── test/kotlin/data_structures_advanced/
+│   │           └── DataStructuresAdvancedTest.kt # 23 tests con Kotest
+│   └── README.md
+└── efficient_sort/                    # 08_Efficient_Sort
     ├── settings.gradle.kts            # Ajustes del proyecto multi-módulo
     ├── gradle.properties              # Opciones del entorno Gradle
     ├── gradle/                        # Wrapper y catálogo de versiones
@@ -53,10 +67,10 @@ algorithms/
     ├── lib/
     │   ├── build.gradle.kts           # Plugin Kotlin JVM + Kotest
     │   └── src/
-    │       ├── main/kotlin/data_structures_advanced/
-    │       │   └── DataStructuresAdvanced.kt   # Node, TreeNode, BinaryTree, GraphNode, Graph
-    │       └── test/kotlin/data_structures_advanced/
-    │           └── DataStructuresAdvancedTest.kt # 23 tests con Kotest
+    │       ├── main/kotlin/efficient_sort/
+    │       │   └── EfficientSort.kt   # quickSort, mergeSort, heapSort, redBlackTreeSort, RedBlackNode
+    │       └── test/kotlin/efficient_sort/
+    │           └── EfficientSortTest.kt # 11 tests con Kotest
     └── README.md
 ```
 
@@ -94,6 +108,10 @@ cd data_structures_basics
 
 # Data Structures Advanced Tests
 cd data_structures_advanced
+./gradlew test
+
+# Efficient Sort Tests
+cd efficient_sort
 ./gradlew test
 ```
 
