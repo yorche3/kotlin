@@ -1,30 +1,10 @@
 package efficient_sort
 
-/**
- * Ordenamientos por comparación del módulo 08 (spec `08_Efficient_Sort.md`).
- *
- * Contrato: una entrada ausente (`null`) devuelve ausencia; una entrada vacía devuelve una
- * secuencia vacía presente. Sin excepciones para validar las entradas.
- *
- * Propiedad de la salida:
- * - [quickSort] y [heapSort] ordenan in-place y devuelven la misma secuencia recibida, incluso
- *   para cero o un elemento.
- * - [mergeSort] y [redBlackTreeSort] devuelven una secuencia nueva sin modificar la entrada,
- *   incluso para cero o un elemento.
- *
- * Costes: quick es Hoare con pivote central, `O(n log n)` en promedio y `O(n^2)` en el peor caso,
- * con pila `O(log n)` porque solo recurre la partición menor; merge es `O(n log n)` en todos los
- * casos, estable y con buffer auxiliar `O(n)`; heap es `O(n log n)` con `O(1)` auxiliar sobre el
- * `IntArray` mutable y construcción bottom-up `O(n)`; el árbol rojo-negro LLRB 2-3 construye en
- * `O(n log(d + 1))` y emite en `Θ(n)` repitiendo el contador de cada clave.
- *
- * `IntArray` es la secuencia plana elegida: acceso y escritura indexados en tiempo constante y
- * sin boxeo, que es lo que las cotas de referencia suponen.
- *
- * Superficie de prueba (no es API de dominio adicional): [heapBuild], [siftDown] y las ayudas del
- * árbol son `internal` para que la suite verifique las invariantes. Una llamada inválida devuelve
- * `null` sin mutar la estructura.
- */
+// Ordenamientos por comparación del módulo 08. El contrato, la propiedad de la
+// salida y las cotas están en el README; aquí solo queda lo propio de Kotlin: el
+// dominio es `IntArray`, `null` es la ausencia y el árbol vive dentro de este
+// fichero como un objeto con nodo propio.
+
 object EfficientSort {
 
     private fun swap(arr: IntArray, i: Int, j: Int) {
@@ -35,10 +15,8 @@ object EfficientSort {
 
     // ===== Quick Sort: Hoare con pivote central =====
 
-    /**
-     * Partición de Hoare. Devuelve una frontera `j` con `low <= j < high`, no la posición final
-     * del pivote.
-     */
+    // Partición de Hoare. Devuelve una frontera `j` con `low <= j < high`, no la
+    // posición final del pivote.
     private fun partition(arr: IntArray, low: Int, high: Int): Int {
         val pivot = arr[low + ((high - low) shr 1)]
         var i = low
@@ -53,7 +31,7 @@ object EfficientSort {
         }
     }
 
-    /** Recurre solo la partición menor e itera la mayor: pila `O(log n)`. */
+    // Recurre solo la partición menor e itera la mayor: pila `O(log n)`.
     private fun quickSortHelper(arr: IntArray, low: Int, high: Int) {
         var lo = low
         var hi = high
@@ -69,7 +47,7 @@ object EfficientSort {
         }
     }
 
-    /** Hoare con pivote central. Ordena in-place y devuelve la misma secuencia. */
+    // Hoare con pivote central. Ordena in-place y devuelve la misma secuencia.
     fun quickSort(arr: IntArray?): IntArray? {
         if (arr == null) return null
         if (arr.size <= 1) return arr
@@ -79,7 +57,7 @@ object EfficientSort {
 
     // ===== Merge Sort: división a la mitad y fusión estable =====
 
-    /** Fusiona dos secuencias ordenadas; la izquierda gana en igualdad. */
+    // Fusiona dos secuencias ordenadas; la izquierda gana en igualdad.
     private fun merge(left: IntArray, right: IntArray): IntArray {
         val result = IntArray(left.size + right.size)
         var i = 0
@@ -101,7 +79,7 @@ object EfficientSort {
         return result
     }
 
-    /** Reconstruye por niveles; la copia base cubre los tamaños cero y uno. */
+    // Reconstruye por niveles; la copia base cubre los tamaños cero y uno.
     private fun mergeSortCopy(arr: IntArray): IntArray {
         if (arr.size <= 1) return arr.copyOf()
         val mid = arr.size / 2
@@ -111,7 +89,8 @@ object EfficientSort {
         )
     }
 
-    /** Devuelve una secuencia nueva y preserva la entrada, incluso para cero o un elemento. */
+    // Devuelve una secuencia nueva y preserva la entrada, incluso para cero o un
+    // elemento.
     fun mergeSort(arr: IntArray?): IntArray? {
         if (arr == null) return null
         return mergeSortCopy(arr)
@@ -119,7 +98,7 @@ object EfficientSort {
 
     // ===== Heap Sort: max-heap plano con sift_down iterativo =====
 
-    /** Sift-down iterativo; requiere `0 <= root < n <= arr.size`. */
+    // Sift-down iterativo; requiere `0 <= root < n <= arr.size`.
     private fun siftDownImpl(arr: IntArray, n: Int, root: Int) {
         var current = root
         val half = n / 2
@@ -134,10 +113,8 @@ object EfficientSort {
         }
     }
 
-    /**
-     * Construcción bottom-up en `O(n)` sobre la secuencia recibida; devuelve la misma secuencia
-     * para que la prueba pueda verificar el heap tras cada extracción.
-     */
+    // Construcción bottom-up en `O(n)` sobre la secuencia recibida; devuelve la misma
+    // secuencia para que la prueba pueda verificar el heap tras cada extracción.
     internal fun heapBuild(arr: IntArray?): IntArray? {
         if (arr == null) return null
         val n = arr.size
@@ -147,19 +124,16 @@ object EfficientSort {
         return arr
     }
 
-    /**
-     * Repara el subárbol con raíz `root` dentro del heap activo `[0, n)`.
-     *
-     * Requiere `0 <= root < n <= arr.size`. Una llamada inválida devuelve `null` sin mutar la
-     * secuencia.
-     */
+    // Repara el subárbol con raíz `root` dentro del heap activo `[0, n)`. Requiere `0
+    // <= root < n <= arr.size`. Una llamada inválida devuelve `null` sin mutar la
+    // secuencia.
     internal fun siftDown(arr: IntArray?, n: Int, root: Int): IntArray? {
         if (arr == null || n <= 0 || n > arr.size || root < 0 || root >= n) return null
         siftDownImpl(arr, n, root)
         return arr
     }
 
-    /** Max-heap plano. Ordena in-place y devuelve la misma secuencia. */
+    // Max-heap plano. Ordena in-place y devuelve la misma secuencia.
     fun heapSort(arr: IntArray?): IntArray? {
         if (arr == null) return null
         if (arr.size <= 1) return arr
@@ -173,12 +147,12 @@ object EfficientSort {
 
     // ===== Red-Black Tree Sort: LLRB 2-3 con contador =====
 
-    /** `null` es la hoja conceptual negra: [isRed] es falso y no se leen campos. */
+    // `null` es la hoja conceptual negra: [isRed] es falso y no se leen campos.
     private fun isRed(node: RedBlackNode?): Boolean = node != null && node.color == Color.RED
 
     private fun opposite(color: Color): Color = if (color == Color.RED) Color.BLACK else Color.RED
 
-    /** Rotación izquierda; transfiere el color del enlace y devuelve la nueva raíz. */
+    // Rotación izquierda; transfiere el color del enlace y devuelve la nueva raíz.
     private fun rotateLeft(node: RedBlackNode): RedBlackNode {
         val child = requireNotNull(node.right) { "rotateLeft requires a red right child" }
         node.right = child.left
@@ -188,7 +162,7 @@ object EfficientSort {
         return child
     }
 
-    /** Rotación derecha; transfiere el color del enlace y devuelve la nueva raíz. */
+    // Rotación derecha; transfiere el color del enlace y devuelve la nueva raíz.
     private fun rotateRight(node: RedBlackNode): RedBlackNode {
         val child = requireNotNull(node.left) { "rotateRight requires a red left child" }
         node.left = child.right
@@ -198,7 +172,7 @@ object EfficientSort {
         return child
     }
 
-    /** Cambia el color del nodo y de sus dos hijos rojos. */
+    // Cambia el color del nodo y de sus dos hijos rojos.
     private fun flipColors(node: RedBlackNode) {
         node.color = opposite(node.color)
         val left = requireNotNull(node.left) { "flipColors requires a red left child" }
@@ -207,11 +181,10 @@ object EfficientSort {
         right.color = opposite(right.color)
     }
 
-    /**
-     * Inserta reparando con las tres reglas en orden: girar a la izquierda si hay un enlace rojo
-     * a la derecha, girar a la derecha si hay dos rojos seguidos a la izquierda y cambiar colores
-     * si ambos hijos son rojos. Puede devolver una raíz roja; la inserción completa la ennegrece.
-     */
+    // Inserta reparando con las tres reglas en orden: girar a la izquierda si hay un
+    // enlace rojo a la derecha, girar a la derecha si hay dos rojos seguidos a la
+    // izquierda y cambiar colores si ambos hijos son rojos. Puede devolver una raíz
+    // roja; la inserción completa la ennegrece.
     internal fun llrbInsert(node: RedBlackNode?, value: Int): RedBlackNode? = insertNode(node, value)
 
     private fun insertNode(node: RedBlackNode?, value: Int): RedBlackNode {
@@ -230,7 +203,7 @@ object EfficientSort {
         return root
     }
 
-    /** Recorre in-order y añade cada clave `count` veces: emisión `Θ(n)`. */
+    // Recorre in-order y añade cada clave `count` veces: emisión `Θ(n)`.
     internal fun appendInOrder(node: RedBlackNode?, result: MutableList<Int>): MutableList<Int> {
         if (node == null) return result
         appendInOrder(node.left, result)
@@ -239,7 +212,7 @@ object EfficientSort {
         return result
     }
 
-    /** Inserta en un LLRB con contador, recorre in-order y devuelve una secuencia nueva. */
+    // Inserta en un LLRB con contador, recorre in-order y devuelve una secuencia nueva.
     fun redBlackTreeSort(arr: IntArray?): IntArray? {
         if (arr == null) return null
         var root: RedBlackNode? = null
@@ -257,7 +230,7 @@ internal enum class Color {
     BLACK,
 }
 
-/** Nodo propio del módulo. `count` es la multiplicidad de la clave. */
+// Nodo propio del módulo. `count` es la multiplicidad de la clave.
 internal class RedBlackNode(val key: Int) {
     var count: Int = 1
     var color: Color = Color.RED
